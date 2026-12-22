@@ -88,13 +88,13 @@ describeOrSkip('issue #137 — mutual TLS on an HTTPS imposter', () => {
     await expect(get(`${h.url}/who`)).rejects.toThrow(HANDSHAKE_REFUSED);
   }, 60_000);
 
-  it('the replayable export carries the keys (the per-imposter GET omits them, like cert/key)', async () => {
+  it('both the per-imposter GET and the replayable export print the client-certificate keys', async () => {
     await using engine = await rift.spawn({ binaryPath: bin });
     const ca = read('ca.pem').toString();
     const h = await engine.create(imposter('rt').https(serverTls).requireClientCertificate([ca]));
-    // Engine 0.18.0 fact: GET /imposters/:port is a runtime view (no cert, key, mutualAuth,
-    // rejectUnauthorized or ca) — only the replayable list export echoes the TLS material.
-    expect(await h.toJson()).not.toHaveProperty('mutualAuth');
+    // Since engine 0.24.0 (rift#1576) an https imposter prints mutualAuth, rejectUnauthorized and
+    // ca in every view, as Mountebank does; before it, only the replayable export carried them.
+    expect(await h.toJson()).toMatchObject({ mutualAuth: true, rejectUnauthorized: true, ca });
     const exported = (await engine.admin.listImposters({ replayable: true })).imposters;
     expect(exported).toHaveLength(1);
     expect(exported[0]).toMatchObject({ protocol: 'https', mutualAuth: true, rejectUnauthorized: true, ca });

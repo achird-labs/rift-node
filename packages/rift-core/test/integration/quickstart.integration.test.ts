@@ -45,9 +45,10 @@ describeOrSkip('issue #21 — RFC quick-start over spawn', () => {
     const second = await fetch(`${users.url}/api/users`, { method: 'POST' });
     expect([first.status, second.status].sort()).toEqual([201, 503]);
 
-    // Read back, `statusCode` is a string: the engine writes Mountebank's format (issue #155).
+    // Read back, `statusCode` is a number: engines from 0.22.0 print it normalized (rift#1361).
+    // Older engines printed a string (issue #155), which is why it is typed `number | string`.
     const exported = await users.toJson();
-    expect(exported.stubs?.[0]?.responses?.[0]?.is?.statusCode).toBe('200');
-    expect(exported.stubs?.[1]?.responses?.map((r) => r.is?.statusCode)).toEqual(['201', '503']);
+    expect(exported.stubs?.[0]?.responses?.[0]?.is?.statusCode).toBe(200);
+    expect(exported.stubs?.[1]?.responses?.map((r) => r.is?.statusCode)).toEqual([201, 503]);
   }, 45_000);
 });
