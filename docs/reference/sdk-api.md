@@ -205,10 +205,10 @@ interface ImposterHandle extends AsyncDisposable {
 ```
 
 **`statusCode` on the read path.** `toJson()`, `stubs()` and `space().stubs()` return
-`is.statusCode` as a **string** (`'200'`): the engine writes Mountebank's format on imposter and
-space stubs, whatever type was posted, and `wire.IsResponse.statusCode` is `number | string` for
-it. Intercept `rules()` return it as a **number**, since the rule store holds one. Compare with
-`Number(is.statusCode)` (or `String(...)`) rather than `toEqual({ statusCode: 200 })`.
+`is.statusCode` as a **number** (`200`) from engine 0.22.0 (rift#1361), as intercept `rules()`
+always have. Engines before 0.22.0 wrote it as a string (`'200'`) whatever type was posted, which is
+why `wire.IsResponse.statusCode` is `number | string`. If your code may talk to an older engine,
+compare with `Number(is.statusCode)` rather than `toEqual({ statusCode: 200 })`.
 
 Reading a `toJson()` result back with the 0.18.0 shapes typed (`wire.StubResponse.behaviors`,
 `.repeat`, `wire.RiftResponseExtension.dataset`, `wire.RiftImposterConfig.sequencing`):

@@ -45,12 +45,12 @@ describeOrSkip('issue #142 — space stubs over spawn', () => {
     const listed = await alice.stubs();
     expect(listed.space).toBe('alice');
     expect(listed.stubs).toHaveLength(1);
-    // The engine writes `statusCode` back as a string on imposter and space stubs — Mountebank's
-    // format, deliberately (issue #155); `IsResponse.statusCode` is typed `number | string` for it.
+    // Engines from 0.22.0 print `statusCode` as a number on imposter and space stubs (rift#1361).
+    // Older engines wrote a string (issue #155), so `IsResponse.statusCode` stays `number | string`.
     expect(listed.stubs[0]).toMatchObject({
       space: 'alice',
       predicates: [{ equals: { path: '/data' } }],
-      responses: [{ is: { statusCode: '200', body: { owner: 'alice' } } }],
+      responses: [{ is: { statusCode: 200, body: { owner: 'alice' } } }],
     });
 
     const inFlow = await fetch(`${tenants.url}/data`, { headers: { 'X-Mock-Space': 'alice' } });
